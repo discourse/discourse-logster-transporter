@@ -68,11 +68,11 @@ module DiscourseLogsterTransporter
       uri = URI(@root_url)
       uri.path = PATH
 
-      request = Net::HTTP::Post.new(uri, "Content-Type" => "application/json")
+      request = FinalDestination::HTTP::Post.new(uri, "Content-Type" => "application/json")
 
       request.body = { logs: @buffer, key: @key }.to_json
 
-      http = Net::HTTP.new(uri.hostname, uri.port)
+      http = FinalDestination::HTTP.new(uri.hostname, uri.port)
       http.use_ssl = true if uri.scheme == "https"
       http.request(request)
     end
