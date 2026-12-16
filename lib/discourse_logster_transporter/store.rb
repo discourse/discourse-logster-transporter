@@ -68,13 +68,16 @@ module DiscourseLogsterTransporter
       uri = URI(@root_url)
       uri.path = PATH
 
-      request = Net::HTTP::Post.new(uri, "Content-Type" => "application/json")
+      request = FinalDestination::HTTP::Post.new(uri, "Content-Type" => "application/json")
 
       request.body = { logs: @buffer, key: @key }.to_json
 
-      http = Net::HTTP.new(uri.hostname, uri.port)
-      http.use_ssl = true if uri.scheme == "https"
-      http.request(request)
+      FinalDestination::HTTP.start(
+        uri.hostname,
+        uri.port,
+        use_ssl: uri.scheme == "https",
+        allow_private_addresses: true,
+      ) { |http| http.request(request) }
     end
 
     def perform_rate_limit
